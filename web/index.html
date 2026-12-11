@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظام إدارة القاعات وجدولة المناوبات</title>
+
+    <!-- Eel -->
+    <script type="text/javascript" src="/eel.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+    <link rel="stylesheet" href="css/components.css" />
+  </head>
+  <body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+      <div class="particles" id="particles"></div>
+      <div class="glow-orb orb-1"></div>
+      <div class="glow-orb orb-2"></div>
+      <div class="glow-orb orb-3"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-content">
+          <div class="logo-section">
+            <div class="logo-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <div class="logo-text">
+              <h1>نظام إدارة القاعات</h1>
+              <p>جدولة المناوبات الامتحانية</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button
+              class="settings-btn"
+              onclick="openSettingsModal()"
+              title="الإعدادات"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </svg>
+            </button>
+            <div class="status-indicator" id="statusIndicator">
+              <span class="status-dot"></span>
+              <span class="status-text">جاهز للعمل</span>
+            </div>
+          </div>
+        </div>
+        <!-- Mode Indicator -->
+        <div class="mode-banner" id="modeBanner">
+          <span class="mode-icon">👥</span>
+          <span class="mode-text" id="modeText">وضع: دكاترة وموظفين</span>
+        </div>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs">
+        <div class="tabs-container">
+          <button
+            class="tab-btn active"
+            data-tab="data"
+            onclick="switchTab('data')"
+          >
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">تحميل البيانات</span>
+            <span class="tab-number">1</span>
+          </button>
+          <button
+            class="tab-btn"
+            data-tab="schedule"
+            onclick="switchTab('schedule')"
+          >
+            <span class="tab-icon">📅</span>
+            <span class="tab-label">إعداد الجدول</span>
+            <span class="tab-number">2</span>
+          </button>
+          <button
+            class="tab-btn"
+            data-tab="export"
+            onclick="switchTab('export')"
+          >
+            <span class="tab-icon">📊</span>
+            <span class="tab-label">التصدير</span>
+            <span class="tab-number">3</span>
+          </button>
+        </div>
+        <div class="tab-indicator" id="tabIndicator"></div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Tab 1: Data Loading -->
+        <section class="tab-content active" id="tab-data">
+          <div class="section-header">
+            <h2>تحميل ملفات البيانات</h2>
+            <p>قم بتحميل ملفات Excel للدكاترة والموظفين</p>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Doctors File Card -->
+            <div class="upload-card" id="doctorsCard">
+              <div class="card-icon doctors">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </div>
+              <h3>ملف الدكاترة</h3>
+              <p class="card-description">الاسم، المؤهل العلمي، يوم الدوام</p>
+              <div class="file-status" id="doctorsStatus">
+                <span class="status-icon">⏳</span>
+                <span class="status-text">لم يتم اختيار ملف</span>
+              </div>
+              <button class="btn btn-primary" onclick="selectDoctorsFile()">
+                <span class="btn-icon">📂</span>
+                <span>اختر الملف</span>
+              </button>
+            </div>
+
+            <!-- Employees File Card -->
+            <div class="upload-card" id="employeesCard">
+              <div class="card-icon employees">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <h3>ملف الموظفين</h3>
+              <p class="card-description">الاسم، القسم</p>
+              <div class="file-status" id="employeesStatus">
+                <span class="status-icon">⏳</span>
+                <span class="status-text">لم يتم اختيار ملف</span>
+              </div>
+              <button class="btn btn-primary" onclick="selectEmployeesFile()">
+                <span class="btn-icon">📂</span>
+                <span>اختر الملف</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Info Box -->
+          <div class="info-box">
+            <div class="info-icon">💡</div>
+            <div class="info-content">
+              <h4>ملاحظات هامة</h4>
+              <ul>
+                <li>
+                  ملف الدكاترة: يجب أن يحتوي على أعمدة (الاسم، المؤهل العلمي)
+                </li>
+                <li>ملف الموظفين: يجب أن يحتوي على أعمدة (الاسم، القسم)</li>
+                <li>
+                  <strong>دكاترة فقط:</strong> الدكاترة يداومون بأيام محددة، فقط
+                  الحاصل على بورد يكون رئيس قاعة
+                </li>
+                <li>
+                  <strong>دكاترة وموظفين:</strong> الموظفين يداومون من الجمعة
+                  للثلاثاء، أي دكتور يكون رئيس قاعة
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Schedule Setup -->
+        <section class="tab-content" id="tab-schedule">
+          <div class="section-header">
+            <h2>إعداد الجدول اليومي</h2>
+            <p>حدد التاريخ والفترات الامتحانية والقاعات</p>
+          </div>
+
+          <!-- Date Selection -->
+          <div class="date-section glass-card">
+            <div class="date-header">
+              <span class="date-icon">📅</span>
+              <h3>اختر التاريخ</h3>
+            </div>
+            <input type="date" id="scheduleDate" class="date-input" />
+          </div>
+
+          <!-- Periods Management -->
+          <div class="periods-section glass-card">
+            <div class="periods-header">
+              <div>
+                <span class="period-icon">🕐</span>
+                <h3>الفترات الامتحانية</h3>
+              </div>
+              <button class="btn btn-secondary" onclick="openPeriodsModal()">
+                <span>إدارة الفترات والقاعات</span>
+                <span class="btn-icon">⚙️</span>
+              </button>
+            </div>
+            <div class="periods-summary" id="periodsSummary">
+              <div class="empty-state">
+                <span class="empty-icon">📋</span>
+                <p>لم يتم اختيار فترات بعد</p>
+                <small>اضغط على "إدارة الفترات والقاعات" للبدء</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generate Button -->
+          <div class="action-section">
+            <button
+              class="btn btn-large btn-gradient"
+              id="generateBtn"
+              onclick="generateSchedule()"
+              disabled
+            >
+              <span class="btn-icon">⚡</span>
+              <span>توليد الجدول</span>
+              <div class="btn-shine"></div>
+            </button>
+            <p class="action-hint" id="generateHint">
+              قم بتحميل البيانات واختيار الفترات أولاً
+            </p>
+          </div>
+        </section>
+
+        <!-- Tab 3: Export -->
+        <section class="tab-content" id="tab-export">
+          <div class="section-header">
+            <h2>التصدير والإنهاء</h2>
+            <p>احفظ الجدول بصيغة Excel</p>
+          </div>
+
+          <!-- Export Status -->
+          <div class="export-status glass-card" id="exportStatus">
+            <div class="export-icon pending">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <h3 id="exportTitle">في انتظار توليد الجدول</h3>
+            <p id="exportDescription">
+              قم بتوليد الجدول أولاً من التبويب السابق
+            </p>
+          </div>
+
+          <!-- Shortage warning -->
+          <div class="shortage-box" id="shortageBox" role="alert" hidden>
+            <h4 id="shortageTitle"></h4>
+            <ul id="shortageList"></ul>
+          </div>
+
+          <!-- Export Button -->
+          <div class="action-section">
+            <button
+              class="btn btn-large btn-success"
+              id="exportBtn"
+              onclick="exportSchedule()"
+              disabled
+            >
+              <span class="btn-icon">💾</span>
+              <span>تصدير إلى Excel</span>
+              <div class="btn-shine"></div>
+            </button>
+          </div>
+
+          <!-- Success Animation Container -->
+          <div
+            class="success-container"
+            id="successContainer"
+            style="display: none"
+          >
+            <div class="success-checkmark">
+              <svg viewBox="0 0 52 52">
+                <circle
+                  class="checkmark-circle"
+                  cx="26"
+                  cy="26"
+                  r="25"
+                  fill="none"
+                />
+                <path
+                  class="checkmark-check"
+                  fill="none"
+                  d="M14.1 27.2l7.1 7.2 16.7-16.8"
+                />
+              </svg>
+            </div>
+            <h3>تم التصدير بنجاح!</h3>
+            <p id="exportedFileName"></p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>© 2026 Employee Scheduler. All rights reserved.</p>
+        <p>Designed by Abdulrahman from IT Team</p>
+      </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+      <div class="modal glass-modal settings-modal">
+        <div class="modal-header">
+          <h2>⚙️ إعدادات البرنامج</h2>
+          <button class="modal-close" onclick="closeSettingsModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Operation Mode Section -->
+          <div class="settings-section">
+            <h3>🎯 وضع التشغيل</h3>
+            <p class="settings-description">اختر طريقة عمل البرنامج</p>
+
+            <div class="mode-options">
+              <label class="mode-option" id="modeOption1">
+                <input
+                  type="radio"
+                  name="operationMode"
+                  value="doctors_only"
+                  onchange="changeOperationMode('doctors_only')"
+                />
+                <div class="mode-option-content">
+                  <span class="mode-option-icon">👨‍⚕️</span>
+                  <div class="mode-option-text">
+                    <strong>دكاترة فقط</strong>
+                    <small
+                      >الدكاترة يداومون بأيام محددة. فقط الحاصل على بورد يكون
+                      رئيس قاعة.</small
+                    >
+                  </div>
+                </div>
+              </label>
+
+              <label class="mode-option" id="modeOption2">
+                <input
+                  type="radio"
+                  name="operationMode"
+                  value="doctors_and_employees"
+                  checked
+                  onchange="changeOperationMode('doctors_and_employees')"
+                />
+                <div class="mode-option-content">
+                  <span class="mode-option-icon">👥</span>
+                  <div class="mode-option-text">
+                    <strong>دكاترة وموظفين</strong>
+                    <small
+                      >الموظفين يداومون من الجمعة للثلاثاء. أي دكتور يكون رئيس
+                      قاعة.</small
+                    >
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Chief Qualification Section (only for doctors_only mode) -->
+          <div
+            class="settings-section"
+            id="chiefQualSection"
+            style="display: none"
+          >
+            <h3>🎓 شروط رئيس القاعة</h3>
+            <label class="toggle-option">
+              <input
+                type="checkbox"
+                id="chiefQualRequired"
+                checked
+                onchange="toggleChiefQualification()"
+              />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label"
+                >فقط الحاصل على بورد يكون رئيس قاعة</span
+              >
+            </label>
+          </div>
+
+          <!-- Rooms Management Section -->
+          <div class="settings-section">
+            <div class="section-header-row">
+              <h3>🏛️ إدارة القاعات</h3>
+              <button
+                class="btn btn-sm btn-secondary"
+                onclick="openRoomsManager()"
+              >
+                تعديل القاعات
+              </button>
+            </div>
+            <p class="settings-description">
+              عدد القاعات الحالي: <strong id="roomsCount">15</strong> قاعة
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" onclick="saveAndCloseSettings()">
+            حفظ الإعدادات
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rooms Manager Modal -->
+    <div class="modal-overlay" id="roomsModal">
+      <div class="modal glass-modal rooms-modal">
+        <div class="modal-header">
+          <h2>🏛️ إدارة القاعات</h2>
+          <button class="modal-close" onclick="closeRoomsModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Add Room Form -->
+          <div class="add-room-section">
+            <h3>إضافة قاعة جديدة</h3>
+            <div class="room-form">
+              <div class="form-group">
+                <label>اسم القاعة</label>
+                <input
+                  type="text"
+                  id="newRoomName"
+                  class="form-input"
+                  placeholder="مثال: قاعة 16"
+                />
+              </div>
+              <div class="form-group">
+                <label>السعة</label>
+                <input
+                  type="number"
+                  id="newRoomCapacity"
+                  class="form-input"
+                  value="30"
+                  min="1"
+                />
+              </div>
+              <div class="form-group">
+                <label>عدد المراقبين الافتراضي</label>
+                <input
+                  type="number"
+                  id="newRoomMonitors"
+                  class="form-input"
+                  value="1"
+                  min="1"
+                  max="4"
+                />
+              </div>
+              <button class="btn btn-primary" onclick="addNewRoom()">
+                <span>+ إضافة</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rooms List -->
+          <div class="rooms-list-section">
+            <h3>القاعات الحالية</h3>
+            <div class="rooms-list" id="roomsManagerList">
+              <!-- Rooms will be added here dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="resetRoomsToDefault()">
+            إعادة للافتراضي
+          </button>
+          <button class="btn btn-primary" onclick="closeRoomsModal()">
+            تم
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Room Modal -->
+    <div class="modal-overlay" id="editRoomModal">
+      <div class="modal glass-modal rooms-modal">
+        <div class="modal-header">
+          <h2>تعديل القاعة</h2>
+          <button class="modal-close" onclick="closeEditRoomModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" id="editRoomId" />
+          <div class="room-form">
+            <div class="form-group">
+              <label>اسم القاعة</label>
+              <input type="text" id="editRoomName" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>السعة</label>
+              <input
+                type="number"
+                id="editRoomCapacity"
+                class="form-input"
+                min="1"
+              />
+            </div>
+            <div class="form-group">
+              <label>عدد المراقبين الافتراضي</label>
+              <input
+                type="number"
+                id="editRoomMonitors"
+                class="form-input"
+                min="1"
+                max="4"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeEditRoomModal()">
+            إلغاء
+          </button>
+          <button class="btn btn-primary" onclick="saveRoomEdit()">
+            حفظ التعديلات
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Periods Management Modal -->
+    <div class="modal-overlay" id="periodsModal">
+      <div class="modal glass-modal">
+        <div class="modal-header">
+          <h2>إدارة الفترات الامتحانية والقاعات</h2>
+          <button class="modal-close" onclick="closePeriodsModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Add Period Section -->
+          <div class="add-period-section">
+            <h3>إضافة فترة امتحانية</h3>
+            <div class="period-form">
+              <div class="form-group">
+                <label>اسم الفترة</label>
+                <select id="periodName" class="form-select">
+                  <option value="الفترة الأولى">الفترة الأولى</option>
+                  <option value="الفترة الثانية">الفترة الثانية</option>
+                  <option value="الفترة الثالثة">الفترة الثالثة</option>
+                  <option value="الفترة الرابعة">الفترة الرابعة</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>من</label>
+                <input
+                  type="time"
+                  id="periodStart"
+                  class="form-input"
+                  value="10:00"
+                />
+              </div>
+              <div class="form-group">
+                <label>إلى</label>
+                <input
+                  type="time"
+                  id="periodEnd"
+                  class="form-input"
+                  value="11:00"
+                />
+              </div>
+              <button class="btn btn-primary" onclick="addPeriod()">
+                <span>+ إضافة</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Periods List -->
+          <div class="periods-list-section">
+            <h3>الفترات المضافة</h3>
+            <div class="periods-list" id="periodsList">
+              <!-- Periods will be added here dynamically -->
+            </div>
+          </div>
+
+          <!-- Rooms Selection -->
+          <div class="rooms-section" id="roomsSection" style="display: none">
+            <h3>اختر القاعات للفترة: <span id="currentPeriodName"></span></h3>
+            <div class="rooms-grid" id="roomsGrid">
+              <!-- Rooms will be added here dynamically -->
+            </div>
+            <button class="btn btn-success" onclick="saveRoomSelection()">
+              <span>💾</span>
+              <span>تثبيت اختيار القاعات</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closePeriodsModal()">
+            إلغاء
+          </button>
+          <button class="btn btn-primary" onclick="confirmPeriods()">
+            تأكيد
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+      </div>
+      <p class="loading-text" id="loadingText">جاري التحميل...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

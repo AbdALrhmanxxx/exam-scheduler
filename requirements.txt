@@ -1,0 +1,15 @@
+# Core dependencies
+pandas>=2.0.3
+openpyxl>=3.1.2
+
+# Eel for web UI (replaces PySide6)
+eel>=0.16.0
+
+# Eel dependencies (usually auto-installed)
+bottle
+bottle-websocket
+gevent
+gevent-websocket
+
+# Build tool
+pyinstaller>=6.0.0
